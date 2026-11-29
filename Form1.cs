@@ -124,7 +124,7 @@ namespace Checkers
                 //если был килл - надо проверить, вдруг еще можно срубить
                 if (IsWasKill)
                 {
-                    if (service.IsFinishStep(e.Location, pictureBox_place.Width))//если киллов нет, то смена 
+                    if (service.IsFinishStep(e.Location, pictureBox_place.Width))//если больше доступных киллов нет, то смена 
                     {
                         //смена хода
                         service.ChangePace();
@@ -172,14 +172,29 @@ namespace Checkers
                 pictureBox_place.Invalidate();
                 pictureBox_current_step.Invalidate();
                 buffer = null;
-                if(checkBox_bot.Checked)
-                    StepComputer();
+
+                if (IsWasKill)
+                {
+                    if (service.IsFinishStep(e.Location, pictureBox_place.Width))//если больше доступных киллов нет, то смена 
+                    {
+                        if (checkBox_bot.Checked)
+                            StepComputer();
+                    }
+                }
+                else//если килла не было, то сразу смена
+                {
+                    if (checkBox_bot.Checked)
+                        StepComputer();
+                }
             }
         }
         //Ход компьютера
         private void StepComputer()
         {
-            computer.NextStepComputer(service);
+            while (!computer.NextStepComputer(service))//если компьютер закончил ходить, то передача хода
+            {
+            
+            }
             step = WhoseStep.Human;
             //проверяем не закончилась ли игра - нет ходов для текущего цвета - игра закончилась,  чей сейчас был ход победил
             if (!service.IsHasMovies())

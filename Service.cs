@@ -109,80 +109,80 @@ namespace Checkers
                 }
             }
 
-            game_place[0, 0].Value = 0;
-            game_place[0, 1].Value = 0;
-            game_place[0, 2].Value = 0;
-            game_place[0, 3].Value = 0;
-            game_place[0, 4].Value = 0;
-            game_place[0, 5].Value = 0;
-            game_place[0, 6].Value = 0;
-            game_place[0, 7].Value = 0;
-            game_place[1, 0].Value = 0;
-            game_place[1, 1].Value = 0;
-            game_place[1, 2].Value = 0;
-            game_place[1, 3].Value = 0;
-            game_place[1, 4].Value = 0;
-            game_place[1, 5].Value = 0;
-            game_place[1, 6].Value = 0;
-            game_place[1, 7].Value = 0;
-            game_place[2, 0].Value = 0;
-            game_place[2, 1].Value = 0;
-            game_place[2, 2].Value = 0;
-            game_place[2, 3].Value = 0;
-            game_place[2, 4].Value = 0;
-            game_place[2, 5].Value = 0;
-            game_place[2, 6].Value = 0;
-            game_place[2, 7].Value = 0;
-            game_place[3, 0].Value = 0;
-            game_place[3, 1].Value = 0;
-            game_place[3, 2].Value = 0;
-            game_place[3, 3].Value = 0;
-            game_place[3, 4].Value = 0;
-            game_place[3, 5].Value = 0;
-            game_place[3, 6].Value = 0;
-            game_place[3, 7].Value = 0;
-            game_place[4, 0].Value = 0;
-            game_place[4, 1].Value = 0;
-            game_place[4, 2].Value = 0;
-            game_place[4, 3].Value = 0;
-            game_place[4, 4].Value = 0;
-            game_place[4, 5].Value = 0;
-            game_place[4, 6].Value = 0;
-            game_place[4, 7].Value = 0;
-            game_place[5, 0].Value = 0;
-            game_place[5, 1].Value = 0;
-            game_place[5, 2].Value = 0;
-            game_place[5, 3].Value = 0;
-            game_place[5, 4].Value = 0;
-            game_place[5, 5].Value = 0;
-            game_place[5, 6].Value = 0;
-            game_place[5, 7].Value = 0;
-            game_place[6, 0].Value = 0;
-            game_place[6, 1].Value = 0;
-            game_place[6, 2].Value = 0;
-            game_place[6, 3].Value = 0;
-            game_place[6, 4].Value = 0;
-            game_place[6, 5].Value = 0;
-            game_place[6, 6].Value = 0;
-            game_place[6, 7].Value = 0;
-            game_place[7, 0].Value = 0;
-            game_place[7, 1].Value = 0;
-            game_place[7, 2].Value = 0;
-            game_place[7, 3].Value = 0;
-            game_place[7, 4].Value = 0;
-            game_place[7, 5].Value = 0;
-            game_place[7, 6].Value = 0;
-            game_place[7, 7].Value = 0;
+            //game_place[0, 0].Value = 0;
+            //game_place[0, 1].Value = 0;
+            //game_place[0, 2].Value = 0;
+            //game_place[0, 3].Value = 0;
+            //game_place[0, 4].Value = 0;
+            //game_place[0, 5].Value = 0;
+            //game_place[0, 6].Value = 0;
+            //game_place[0, 7].Value = 0;
+            //game_place[1, 0].Value = 0;
+            //game_place[1, 1].Value = 0;
+            //game_place[1, 2].Value = 0;
+            //game_place[1, 3].Value = 0;
+            //game_place[1, 4].Value = 0;
+            //game_place[1, 5].Value = 0;
+            //game_place[1, 6].Value = 0;
+            //game_place[1, 7].Value = 0;
+            //game_place[2, 0].Value = 0;
+            //game_place[2, 1].Value = 0;
+            //game_place[2, 2].Value = 0;
+            //game_place[2, 3].Value = 0;
+            //game_place[2, 4].Value = 0;
+            //game_place[2, 5].Value = 0;
+            //game_place[2, 6].Value = 0;
+            //game_place[2, 7].Value = 0;
+            //game_place[3, 0].Value = 0;
+            //game_place[3, 1].Value = 0;
+            //game_place[3, 2].Value = 0;
+            //game_place[3, 3].Value = 0;
+            //game_place[3, 4].Value = 0;
+            //game_place[3, 5].Value = 0;
+            //game_place[3, 6].Value = 0;
+            //game_place[3, 7].Value = 0;
+            //game_place[4, 0].Value = 0;
+            //game_place[4, 1].Value = 0;
+            //game_place[4, 2].Value = 0;
+            //game_place[4, 3].Value = 0;
+            //game_place[4, 4].Value = 0;
+            //game_place[4, 5].Value = 0;
+            //game_place[4, 6].Value = 0;
+            //game_place[4, 7].Value = 0;
+            //game_place[5, 0].Value = 0;
+            //game_place[5, 1].Value = 0;
+            //game_place[5, 2].Value = 0;
+            //game_place[5, 3].Value = 0;
+            //game_place[5, 4].Value = 0;
+            //game_place[5, 5].Value = 0;
+            //game_place[5, 6].Value = 0;
+            //game_place[5, 7].Value = 0;
+            //game_place[6, 0].Value = 0;
+            //game_place[6, 1].Value = 0;
+            //game_place[6, 2].Value = 0;
+            //game_place[6, 3].Value = 0;
+            //game_place[6, 4].Value = 0;
+            //game_place[6, 5].Value = 0;
+            //game_place[6, 6].Value = 0;
+            //game_place[6, 7].Value = 0;
+            //game_place[7, 0].Value = 0;
+            //game_place[7, 1].Value = 0;
+            //game_place[7, 2].Value = 0;
+            //game_place[7, 3].Value = 0;
+            //game_place[7, 4].Value = 0;
+            //game_place[7, 5].Value = 0;
+            //game_place[7, 6].Value = 0;
+            //game_place[7, 7].Value = 0;
 
-            //game_place[6, 1].Value = 2;
-            //game_place[4, 3].Value = -2;
-            //game_place[4, 5].Value = -2;
-            //game_place[6, 5].Value = -2;
-            //game_place[6, 3].Value = -2;
-            //game_place[4, 1].Value = -2;
-            //game_place[1, 4].Value = -2;
+            /*game_place[6, 1].Value = 2;
+            game_place[4, 3].Value = -2;
+            game_place[4, 5].Value = -2;
+            game_place[6, 5].Value = -2;
+            game_place[6, 3].Value = -2;
+            game_place[4, 1].Value = -2;
+            game_place[1, 4].Value = -2;*/
 
-            game_place[5,0].Value= 1;
+            /*game_place[5,0].Value= 1;
             game_place[7, 0].Value = 1;
             game_place[6, 1].Value = 1;
             game_place[7, 2].Value = 1;
@@ -191,7 +191,7 @@ namespace Checkers
             game_place[6, 5].Value = 2;
             game_place[3, 2].Value = -1;
             game_place[3, 4].Value = -1;
-            game_place[5, 6].Value = -1;
+            game_place[5, 6].Value = -1;*/
 
 
             this.countWhite = countWhite;
@@ -300,11 +300,18 @@ namespace Checkers
             }
             return false;
         }
+        //для игрока
         public bool IsFinishStep(Point cursor, int sizePlace)
         {
             // определяем индексы клетки в матрице игры
             CoordCursorInNumberCell(cursor, sizePlace, out int ii, out int jj);
             return !Checker.Check_Kill(game_place[ii, jj], current_step);
+        }
+        //для сети
+        public bool IsFinishStep(Node node)
+        {
+            node.IndexInMtx(out int i, out int j);
+            return !Checker.Check_Kill(game_place[i,j], current_step);
         }
 
         //для игроков
@@ -359,7 +366,7 @@ namespace Checkers
             return IsKill;
         }
         //для инс
-        public void MakeMove(List<Node> steps)
+        public bool MakeMove(List<Node> steps)
         {
             int index_i, index_j;
             var val = steps[0].Value;
@@ -394,6 +401,7 @@ namespace Checkers
                 movesWithoutCapture = 0;
             else
                 movesWithoutCapture++;
+            return IsKill;
         }
 
 
@@ -490,7 +498,7 @@ namespace Checkers
             {
                 for (int j = 0; j < game_place.GetUpperBound(1) + 1; j++)
                 {
-                    if (game_place[i, j].Value == 100)
+                    if (game_place[i, j].Value == 100|| game_place[i, j].Value == -100)
                         game_place[i, j].Value = 0;
                 }
             }
@@ -581,6 +589,7 @@ namespace Checkers
             }
             return steps;
         }
+
         // это для ИНС
         List<List<Node>> buffer2;
         public void SetPossibleStep(Node checker)

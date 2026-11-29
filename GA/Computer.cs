@@ -16,7 +16,7 @@ namespace Checkers.GA
         public Computer()
         {
             IsReady = false;
-            //computer = new Network(new List<int> { 32, 40, 10, 1 });
+            computer = new Network(new List<int> { 32, 40, 10, 1 });
         }
 
         //функция запуска ГА
@@ -25,13 +25,12 @@ namespace Checkers.GA
             List<int> scelet = new List<int> { 32,40,10,1};//получили размер этой сети
             //обучаем сеть генетическим алгоритмом
             int countIndivid = 35;//кол-во особей в поколении
-            int countGeneration = 30;//кол-во поколений
+            int countGeneration = 100;//кол-во поколений
             computer = Genetic_Algorithm.GA(scelet, countIndivid, countGeneration);
-            //computer= new Network(scelet);//очень хуевая сеть, сейчас главное, чтобы она играла
             IsReady = true;
         }
 
-        public void NextStepComputer(Service service)
+        public bool NextStepComputer(Service service)
         {
             // 1. получаем все возможные ходы
             var possibleStep = service.All_Possible_Move();//шашки, которыми сейчас можно сходить
@@ -66,9 +65,30 @@ namespace Checkers.GA
                                                            //на этом этапе знаем пару индексов = какой шашкой ходить и какой именно ход ей делать
             // 3. делаем ход
             //делаем окончательный ход на игровой доске
-            service.MakeMove(possibleStep[minKey.Key][minKey.Value]);
-            // 4. конце смена хода
-            service.ChangePace();
+            var IsWasKill = service.MakeMove(possibleStep[minKey.Key][minKey.Value]);
+            service.ResetPossibleStep();
+            //если был килл - надо проверить, вдруг еще можно срубить
+            if (IsWasKill)
+            {
+                //запоминаем, куда поставлена шашка
+                int indexFin = possibleStep[minKey.Key][minKey.Value].Count - 1;
+                Node finishPos = possibleStep[minKey.Key][minKey.Value][indexFin];
+                if (service.IsFinishStep(finishPos))//если больше доступных киллов нет, то смена 
+                {
+                    //смена хода
+                    // 4. конце смена хода
+                    service.ChangePace();
+                    return true;
+                }
+                return false;
+            }
+            else//если килла не было, то сразу смена
+            {
+                //смена хода
+                // 4. конце смена хода
+                service.ChangePace();
+                return true;
+            }
         }
     }
 

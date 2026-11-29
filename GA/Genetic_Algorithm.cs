@@ -27,7 +27,7 @@ namespace Checkers.GA
             //идем по поколениям
             for (int generation = 0; generation <= countGeneration; generation++)
             {
-                Console.WriteLine($"Поколение: {generation + 1}");
+                Console.WriteLine($"Поколение: {generation}");
                 // каждое поколение к популяции добавляются 15 новых сетей
                 for (int _ = 0; _ < 15; _++)
                 {
@@ -218,14 +218,33 @@ namespace Checkers.GA
                 //на этом этапе знаем пару индексов = какой шашкой ходить и какой именно ход ей делать
                 // 3. делаем ход
                 //делаем окончательный ход на игровой доске
-                service.MakeMove(possibleStep[minKey.Key][minKey.Value]);
-                // 4. конце смена хода
-                service.ChangePace();
+                var IsWasKill = service.MakeMove(possibleStep[minKey.Key][minKey.Value]);
+                service.ResetPossibleStep();
+                //если был килл - надо проверить, вдруг еще можно срубить
+                if (IsWasKill)
+                {
+                    //запоминаем, куда поставлена шашка
+                    int indexFin = possibleStep[minKey.Key][minKey.Value].Count - 1;
+                    Node finishPos = possibleStep[minKey.Key][minKey.Value][indexFin];
+                    if (service.IsFinishStep(finishPos))//если больше доступных киллов нет, то смена 
+                    {
+                        /// 4. конце смена хода
+                        service.ChangePace();
+                        currNetwork = currNetwork == WhiteNet ? BlackNet : WhiteNet;
+                    }
+                }
+                else//если килла не было, то сразу смена
+                {
+                    // 4. конце смена хода
+                    service.ChangePace();
+                    currNetwork = currNetwork == WhiteNet ? BlackNet : WhiteNet;
+                }
+
+
                 if (service.movesWithoutCapture >= 30)// если 15 ходов без взятия -> ничья
                 {
                     return null;
                 }
-                currNetwork=currNetwork==WhiteNet?BlackNet:WhiteNet;
             }
             return null;
         }
