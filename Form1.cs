@@ -117,13 +117,28 @@ namespace Checkers
             else
             {
                 //делаем ход
-                service.MakeMove(e.Location, pictureBox_place.Width);
+                bool IsWasKill=service.MakeMove(e.Location, pictureBox_place.Width);
                 //сброс ходов
                 service.ResetPossibleStep();
-                //смена хода
-                service.ChangePace();
-                if(checkBox_bot.Checked)
-                    step = WhoseStep.Bot;
+
+                //если был килл - надо проверить, вдруг еще можно срубить
+                if (IsWasKill)
+                {
+                    if (service.IsFinishStep(e.Location, pictureBox_place.Width))//если киллов нет, то смена 
+                    {
+                        //смена хода
+                        service.ChangePace();
+                        if (checkBox_bot.Checked)
+                            step = WhoseStep.Bot;
+                    }
+                }
+                else//если килла не было, то сразу смена
+                {
+                    //смена хода
+                    service.ChangePace();
+                    if (checkBox_bot.Checked)
+                        step = WhoseStep.Bot;
+                }
 
                 //проверяем не закончилась ли игра - нет ходов для текущего цвета - игра закончилась, чей сейчас был ход победил
                 if (!service.IsHasMovies())
@@ -136,7 +151,6 @@ namespace Checkers
                     //отдаем на отрисовку сразу, чтобы сначала был сделан ход, а только потом сообщение вывелось
                     pictureBox_place.Invalidate();
                     pictureBox_current_step.Invalidate();
-                    Thread.Sleep(300);
                     MessageBox.Show($"Победили {winner}!", "Игра закончена!", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     service.current_step = CurrentStep.None;
                     pictureBox_current_step.Invalidate();
@@ -148,7 +162,6 @@ namespace Checkers
                 {
                     //отдаем на отрисовку сразу, чтобы сначала был сделан ход, а только потом сообщение вывелось
                     pictureBox_place.Invalidate();
-                    Thread.Sleep(300);
                     MessageBox.Show($"Ничья! 15 ходов без взятий!", "Игра закончена!", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     service.current_step = CurrentStep.None;
                     pictureBox_current_step.Invalidate();
@@ -180,7 +193,6 @@ namespace Checkers
                 pictureBox_place.Invalidate();
                 pictureBox_current_step.Invalidate();
 
-                Thread.Sleep(300);
                 MessageBox.Show($"Победили {winner}!", "Игра закончена!", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 service.current_step = CurrentStep.None;
                 IsBeginGame = false;//закончили игру
@@ -192,7 +204,6 @@ namespace Checkers
                 //отдаем на отрисовку сразу, чтобы сначала был сделан ход, а только потом сообщение вывелось
                 pictureBox_place.Invalidate();
                 pictureBox_current_step.Invalidate();
-                Thread.Sleep(300);
                 MessageBox.Show($"Ничья! 15 ходов без взятий!", "Игра закончена!", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 service.current_step = CurrentStep.None;
                 IsBeginGame = false;//закончили игру

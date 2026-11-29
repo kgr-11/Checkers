@@ -109,83 +109,91 @@ namespace Checkers
                 }
             }
 
-            //game_place[0, 0].Value = 0;
-            //game_place[0, 1].Value = 0;
-            //game_place[0, 2].Value = 0;
-            //game_place[0, 3].Value = 0;
-            //game_place[0, 4].Value = 0;
-            //game_place[0, 5].Value = 0;
-            //game_place[0, 6].Value = 0;
-            //game_place[0, 7].Value = 0;
-            //game_place[1, 0].Value = 0;
-            //game_place[1, 1].Value = 0;
-            //game_place[1, 2].Value = 0;
-            //game_place[1, 3].Value = 0;
-            //game_place[1, 4].Value = 0;
-            //game_place[1, 5].Value = 0;
-            //game_place[1, 6].Value = 0;
-            //game_place[1, 7].Value = 0;
-            //game_place[2, 0].Value = 0;
-            //game_place[2, 1].Value = 0;
-            //game_place[2, 2].Value = 0;
-            //game_place[2, 3].Value = 0;
-            //game_place[2, 4].Value = 0;
-            //game_place[2, 5].Value = 0;
-            //game_place[2, 6].Value = 0;
-            //game_place[2, 7].Value = 0;
-            //game_place[3, 0].Value = 0;
-            //game_place[3, 1].Value = 0;
-            //game_place[3, 2].Value = 0;
-            //game_place[3, 3].Value = 0;
-            //game_place[3, 4].Value = 0;
-            //game_place[3, 5].Value = 0;
-            //game_place[3, 6].Value = 0;
-            //game_place[3, 7].Value = 0;
-            //game_place[4, 0].Value = 0;
-            //game_place[4, 1].Value = 0;
-            //game_place[4, 2].Value = 0;
-            //game_place[4, 3].Value = 0;
-            //game_place[4, 4].Value = 0;
-            //game_place[4, 5].Value = 0;
-            //game_place[4, 6].Value = 0;
-            //game_place[4, 7].Value = 0;
-            //game_place[5, 0].Value = 0;
-            //game_place[5, 1].Value = 0;
-            //game_place[5, 2].Value = 0;
-            //game_place[5, 3].Value = 0;
-            //game_place[5, 4].Value = 0;
-            //game_place[5, 5].Value = 0;
-            //game_place[5, 6].Value = 0;
-            //game_place[5, 7].Value = 0;
-            //game_place[6, 0].Value = 0;
-            //game_place[6, 1].Value = 0;
-            //game_place[6, 2].Value = 0;
-            //game_place[6, 3].Value = 0;
-            //game_place[6, 4].Value = 0;
-            //game_place[6, 5].Value = 0;
-            //game_place[6, 6].Value = 0;
-            //game_place[6, 7].Value = 0;
-            //game_place[7, 0].Value = 0;
-            //game_place[7, 1].Value = 0;
-            //game_place[7, 2].Value = 0;
-            //game_place[7, 3].Value = 0;
-            //game_place[7, 4].Value = 0;
-            //game_place[7, 5].Value = 0;
-            //game_place[7, 6].Value = 0;
-            //game_place[7, 7].Value = 0;
-            //game_place[3, 4].Value = 2;
-            //game_place[1, 0].Value = -2;
-            /*game_place[4,3].Value = -1;
-            game_place[4, 5].Value = -1;
-            game_place[5, 6].Value = 0;
-            game_place[7, 4].Value = 0;
-            game_place[6, 5].Value = -1;
-            game_place[6, 7].Value = 0;
+            game_place[0, 0].Value = 0;
+            game_place[0, 1].Value = 0;
+            game_place[0, 2].Value = 0;
+            game_place[0, 3].Value = 0;
+            game_place[0, 4].Value = 0;
+            game_place[0, 5].Value = 0;
+            game_place[0, 6].Value = 0;
+            game_place[0, 7].Value = 0;
+            game_place[1, 0].Value = 0;
+            game_place[1, 1].Value = 0;
+            game_place[1, 2].Value = 0;
+            game_place[1, 3].Value = 0;
+            game_place[1, 4].Value = 0;
+            game_place[1, 5].Value = 0;
+            game_place[1, 6].Value = 0;
+            game_place[1, 7].Value = 0;
+            game_place[2, 0].Value = 0;
+            game_place[2, 1].Value = 0;
+            game_place[2, 2].Value = 0;
+            game_place[2, 3].Value = 0;
+            game_place[2, 4].Value = 0;
+            game_place[2, 5].Value = 0;
+            game_place[2, 6].Value = 0;
+            game_place[2, 7].Value = 0;
+            game_place[3, 0].Value = 0;
+            game_place[3, 1].Value = 0;
+            game_place[3, 2].Value = 0;
+            game_place[3, 3].Value = 0;
+            game_place[3, 4].Value = 0;
+            game_place[3, 5].Value = 0;
+            game_place[3, 6].Value = 0;
+            game_place[3, 7].Value = 0;
+            game_place[4, 0].Value = 0;
+            game_place[4, 1].Value = 0;
+            game_place[4, 2].Value = 0;
+            game_place[4, 3].Value = 0;
+            game_place[4, 4].Value = 0;
+            game_place[4, 5].Value = 0;
+            game_place[4, 6].Value = 0;
+            game_place[4, 7].Value = 0;
+            game_place[5, 0].Value = 0;
+            game_place[5, 1].Value = 0;
             game_place[5, 2].Value = 0;
-            game_place[6, 1].Value = 2;
-            game_place[4, 1].Value = -1;
-            game_place[6, 3].Value = -1;
-            game_place[7, 0].Value = 2;*/
+            game_place[5, 3].Value = 0;
+            game_place[5, 4].Value = 0;
+            game_place[5, 5].Value = 0;
+            game_place[5, 6].Value = 0;
+            game_place[5, 7].Value = 0;
+            game_place[6, 0].Value = 0;
+            game_place[6, 1].Value = 0;
+            game_place[6, 2].Value = 0;
+            game_place[6, 3].Value = 0;
+            game_place[6, 4].Value = 0;
+            game_place[6, 5].Value = 0;
+            game_place[6, 6].Value = 0;
+            game_place[6, 7].Value = 0;
+            game_place[7, 0].Value = 0;
+            game_place[7, 1].Value = 0;
+            game_place[7, 2].Value = 0;
+            game_place[7, 3].Value = 0;
+            game_place[7, 4].Value = 0;
+            game_place[7, 5].Value = 0;
+            game_place[7, 6].Value = 0;
+            game_place[7, 7].Value = 0;
+
+            //game_place[6, 1].Value = 2;
+            //game_place[4, 3].Value = -2;
+            //game_place[4, 5].Value = -2;
+            //game_place[6, 5].Value = -2;
+            //game_place[6, 3].Value = -2;
+            //game_place[4, 1].Value = -2;
+            //game_place[1, 4].Value = -2;
+
+            game_place[5,0].Value= 1;
+            game_place[7, 0].Value = 1;
+            game_place[6, 1].Value = 1;
+            game_place[7, 2].Value = 1;
+            game_place[6, 7].Value = 1;
+            game_place[5, 4].Value = -1;
+            game_place[6, 5].Value = 2;
+            game_place[3, 2].Value = -1;
+            game_place[3, 4].Value = -1;
+            game_place[5, 6].Value = -1;
+
+
             this.countWhite = countWhite;
             this.countBlack= countBlack;
             movesWithoutCapture = 0;
@@ -292,8 +300,17 @@ namespace Checkers
             }
             return false;
         }
+        public bool IsFinishStep(Point cursor, int sizePlace)
+        {
+            // определяем индексы клетки в матрице игры
+            CoordCursorInNumberCell(cursor, sizePlace, out int ii, out int jj);
+            return !Checker.Check_Kill(game_place[ii, jj], current_step);
+        }
+
+        //для игроков
         public int movesWithoutCapture = 0;      // счётчик полуходов без рубки
-        public void MakeMove(Point cursor, int sizePlace)
+        //возвращает true - если был килл
+        public bool MakeMove(Point cursor, int sizePlace)
         {
             // определяем индексы клетки в матрице игры
             CoordCursorInNumberCell(cursor, sizePlace, out int ii, out int jj);
@@ -322,11 +339,6 @@ namespace Checkers
                     countWhite--;
                     IsKill = true;
                 }
-                //проверка, что шашка может стать дамкой - могли прошмыгнуть ту сторону
-                if (current_step == CurrentStep.White && buffer[indexPath][i].Number < 9)
-                    val = 2;
-                else if(current_step == CurrentStep.Black && buffer[indexPath][i].Number>56)
-                    val = -2;
 
                 buffer[indexPath][i].Value = 0;
             }
@@ -344,7 +356,7 @@ namespace Checkers
                 movesWithoutCapture = 0;
             else
                 movesWithoutCapture++;
-
+            return IsKill;
         }
         //для инс
         public void MakeMove(List<Node> steps)
@@ -352,13 +364,18 @@ namespace Checkers
             int index_i, index_j;
             var val = steps[0].Value;
             //идем по пути
+            bool IsKill = false;
             for (int i = 1; i < steps.Count - 1; i++)
             {
-                //проверка, что шашка может стать дамкой - могли прошмыгнуть ту сторону
-                if (current_step == CurrentStep.White && steps[i].Number < 9)
-                    val = 2;
-                else if (current_step == CurrentStep.Black && steps[i].Number > 56)
-                    val = -2;
+                if ((steps[i].Value == -1 || steps[i].Value == -2)&&current_step==CurrentStep.White)
+                {
+                    IsKill = true;
+                }
+                else if ((steps[i].Value == 1 || steps[i].Value == 2)&&current_step==CurrentStep.Black)
+                {
+                    countWhite--;
+                    IsKill = true;
+                }
                 steps[i].IndexInMtx(out index_i, out index_j);
                 game_place[index_i, index_j].Value = 0;
             }
@@ -372,6 +389,11 @@ namespace Checkers
             }
             steps[steps.Count - 1].IndexInMtx(out index_i, out index_j);
             game_place[index_i, index_j].Value = val;
+            // Обновляем счётчики
+            if (IsKill)
+                movesWithoutCapture = 0;
+            else
+                movesWithoutCapture++;
         }
 
 
@@ -381,14 +403,8 @@ namespace Checkers
         {
             int index_i,index_j;
             var val = steps[0].Value;
-            //идем по пути
             for (int i = 1; i < steps.Count - 1; i++)
             {
-                //проверка, что шашка может стать дамкой - могли прошмыгнуть ту сторону
-                if (currentStep == CurrentStep.White && steps[i].Number < 9)
-                    val = 2;
-                else if (currentStep == CurrentStep.Black && steps[i].Number > 56)
-                    val = -2;
                 steps[i].IndexInMtx(out index_i, out index_j);
                 game_place[index_i, index_j].Value = 0;
             }

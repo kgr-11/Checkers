@@ -16,7 +16,7 @@ namespace Checkers.GA
         public Computer()
         {
             IsReady = false;
-            computer = new Network(new List<int> { 32, 40, 10, 1 });
+            //computer = new Network(new List<int> { 32, 40, 10, 1 });
         }
 
         //функция запуска ГА
@@ -25,7 +25,7 @@ namespace Checkers.GA
             List<int> scelet = new List<int> { 32,40,10,1};//получили размер этой сети
             //обучаем сеть генетическим алгоритмом
             int countIndivid = 35;//кол-во особей в поколении
-            int countGeneration = 100;//кол-во поколений
+            int countGeneration = 30;//кол-во поколений
             computer = Genetic_Algorithm.GA(scelet, countIndivid, countGeneration);
             //computer= new Network(scelet);//очень хуевая сеть, сейчас главное, чтобы она играла
             IsReady = true;
@@ -64,8 +64,8 @@ namespace Checkers.GA
                          .Select(pair => pair.Key)         // Берем только ключи
                          .FirstOrDefault();                // Берем первый (самый минимальный)
                                                            //на этом этапе знаем пару индексов = какой шашкой ходить и какой именно ход ей делать
-                                                           // 3. делаем ход
-                                                           //делаем окончательный ход на игровой доске
+            // 3. делаем ход
+            //делаем окончательный ход на игровой доске
             service.MakeMove(possibleStep[minKey.Key][minKey.Value]);
             // 4. конце смена хода
             service.ChangePace();

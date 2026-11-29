@@ -1,11 +1,15 @@
 ﻿using Checkers.GA;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics.Eventing.Reader;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Security.Permissions;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Checkers
 {
@@ -71,7 +75,7 @@ namespace Checkers
 
         //функция проверки: можно ли срубить выбранной шашкой - проверяем с помощью обхода графа в ширину
         // ! не важно мульти килл или просто рубка
-        private static bool Check_Kill(Node checker, in CurrentStep current_step)
+        public static bool Check_Kill(Node checker, in CurrentStep current_step)
         {
             if (!checker.IsKing)
             {
@@ -154,235 +158,289 @@ namespace Checkers
             }
         }
 
+        private static Sides detectSide(Node me, Node neighbor)
+        {
+            if (me.Number - neighbor.Number == 9)
+                return Sides.TopLeft;
+            else if (me.Number - neighbor.Number == 7)
+                return Sides.TopRight;
+            else if (me.Number - neighbor.Number == -7)
+                return Sides.BottomLeft;
+            else
+                return Sides.BottomRight;
+        }
 
+        enum Sides { 
+            TopLeft,
+            TopRight,
+            BottomLeft,
+            BottomRight
+        }
         //функция установки допустимых ходов для выбранной шашки
         //функция срабатывает после всех проверок
         //устанавливает временные значения как возможные ходы, если эта функция вызвалась, значит они точно есть
         public static List<List<Node>> SetPossibleStep(Node checker, Node[,] game_place, in CurrentStep current_step)
         {
-            // 1. устанавливаем сначала ходы для сруба(ограничение такое,
-            // что ставим дамку пока что сразу за последней срубленной),
+            // 1. устанавливаем сначала ходы для сруба
             // если рубить нельзя,
             // то тогда только устанавливаем варианты тихих ходов
             if (Check_Kill(checker, in current_step))
             {
-                //очередь для обхода в ширину
                 Queue<Node> queue = new Queue<Node>();
                 queue.Enqueue(checker);
-                //список посещенных
                 HashSet<Node> visited = new HashSet<Node>();
-                if (checker.IsKing)
+                Dictionary<Node,Node>parents=new Dictionary<Node,Node>();
+                parents[checker] = null;
+                Dictionary<Sides,int> countKill_side = new Dictionary<Sides, int>();
+                countKill_side[Sides.TopRight] = 0;
+                countKill_side[Sides.TopLeft] = 0;
+                countKill_side[Sides.BottomLeft] = 0;
+                countKill_side[Sides.BottomRight] = 0;
+                //главное не есть 2 подряд с одной диагонали
+                do
                 {
-                    List<List<Node>> list_step = new List<List<Node>>();
-                    //изначально запоминаем все дамки, чтобы потом не удалить
-                    HashSet<Node> Kings = new HashSet<Node>();
-                    for (int i = 0; i < game_place.GetLength(0); i++)
+                    Node node=queue.Dequeue();
+                    //отмечаем узел как помеченным
+                    if (!visited.Contains(node))
+                        visited.Add(node);
+                    //перебираем соседей
+                    foreach (var neighbor in node.neighbors)
                     {
-                        for (int j = 0; j < game_place.GetLength(1); j++)
+                        //если соперник + не были ли там - проверяем можем ли срубить
+                        if (Node.IsSameDiagonal(checker, neighbor) && !visited.Contains(neighbor) &&
+                         ((current_step == CurrentStep.White && (neighbor.Value == -1 || neighbor.Value == -2))
+                         || (current_step == CurrentStep.Black && (neighbor.Value == 1 || neighbor.Value == 2))))
                         {
-                            if (game_place[i, j].IsKing)
+                            //перебираем соседей соперника и хотим найти пустую клетку, чтобы туда встать 
+                            foreach (var neighbor_opp in neighbor.neighbors)
                             {
-                                Kings.Add(game_place[i, j]);
+                                if (neighbor_opp == node)
+                                    continue;
+                                var side = detectSide(node, neighbor);
+                                //если клетка пустая+ одна диагональ с текущим node`м -> рубим соседа
+                                if (neighbor_opp.Value == 0 && Node.IsSameDiagonal(checker, neighbor_opp)&& countKill_side[side] == 0)
+                                {
+                                    //добавляем соседа в список, чтобы случайно не пойти в то направление 
+                                    visited.Add(neighbor);
+                                    //запоминаем предков откуда пришли
+                                    parents[neighbor] = node;
+                                    parents[neighbor_opp] = neighbor;
+                                    queue.Enqueue(neighbor_opp);//встаем в пустую клетку
+                                    countKill_side[side] = 1;
+                                    neighbor_opp.Value = 100;
+                                }
+
                             }
+                        }
+                        else if (neighbor.Value == 0 && !visited.Contains(neighbor) && Node.IsSameDiagonal(neighbor, checker)&&checker.IsKing)
+                        {
+                            parents[neighbor] = node;
+                            neighbor.Value = 100;
+                            queue.Enqueue(neighbor);//встаем в пустую клетку
                         }
                     }
 
-                    //словарь предков
-                    Dictionary<Node, List<Node>> parents = new Dictionary<Node, List<Node>>();
-                    //key-потомок
-                    //value-список предков, к узлу может везти не один предок, т.е. запоминаем через кого мы пришли в этот узел
-                    parents[checker] = null;
-                    while (queue.Count > 0)
+                } while (queue.Count > 0 && checker.IsKing);
+
+                //здесь надо правильно разгрести то, что было установлено выше
+                if (checker.IsKing)//в случае дамки, есть доп проверки
+                {
+                    // 1. убираем ходы, которые вообще не относятся к рубки - node, у которых нет предка противника
+                    //обход в глубину
+
+                    //функция определяющая есть ли у узла предок противник
+                    CurrentStep currentStep_copy = current_step;
+                    Predicate<Node> IsHasNodeParentOpp = delegate (Node node)
                     {
-                        Node node = queue.Dequeue();
-                        if (!visited.Contains(node))
-                            visited.Add(node);
-
-                        // Ебаннутый костыль
-                        Node parentDiag = node;
-                        if (!node.IsKing)//заходим, если текущая не дамка
+                        var parent = parents[node];
+                        while (parent is not null)
                         {
-                            parentDiag = parents[node][parents[node].Count - 1];//последего предка достаем
-                            //из какого узла диагонали, на которой стоит Node, пришли - надо для дамки эту хуйню
-                            while (!parentDiag.IsKing)
-                            {
-                                parentDiag = parents[parentDiag][parents[node].Count - 1];
-                            }
+                            if ((currentStep_copy == CurrentStep.White && (parent.Value == -1 || parent.Value == -2))
+                         || (currentStep_copy == CurrentStep.Black && (parent.Value == 1 || parent.Value == 2)))
+                                return true;
+                            parent = parents[parent];
                         }
-
-                        //перебор соседей
-                        foreach (var neighbor in node.neighbors)
-                        {
-                            //ищем соседа на одной диагонали + другого цвета(соперника) + ту строну не ходили(т.е. сосед не в списке посещенных)- пробуем срубить
-                            if (Node.IsSameDiagonal(parentDiag, neighbor) && !visited.Contains(neighbor) &&
-                                ((current_step == CurrentStep.White && (neighbor.Value == -1 || neighbor.Value == -2))
-                                || (current_step == CurrentStep.Black && (neighbor.Value == 1 || neighbor.Value == 2))))
-                            {
-                                //перебираем соседей соперника и хотим найти пустую клетку, чтобы туда встать 
-                                foreach (var neighbor_opp in neighbor.neighbors)
-                                {
-                                    if (neighbor_opp == node)
-                                        continue;
-                                    //если клетка пустая+ одна диагональ с текущим node`м -> рубим соседа
-                                    if (neighbor_opp.Value == 0 && Node.IsSameDiagonal(node, neighbor_opp))
-                                    {
-                                        //добавляем соседа в список, чтобы случайно не пойти в то направление 
-                                        visited.Add(neighbor);
-                                        //запоминаем предков откуда пришли
-                                        if (parents.ContainsKey(neighbor))
-                                        {
-                                            parents[neighbor].Add(node);  //в соседа из текущего node главного цикла
-                                        }
-                                        else
-                                        {
-                                            parents[neighbor] = new List<Node> { node };
-                                        }
-                                        if (parents.ContainsKey(neighbor_opp))
-                                        {
-                                            parents[neighbor_opp].Add(neighbor);  //в соседа из текущего node главного цикла
-                                        }
-                                        else
-                                        {
-                                            parents[neighbor_opp] = new List<Node> { neighbor };
-                                        }
-                                        queue.Enqueue(neighbor_opp);//встаем в пустую клетку
-                                        neighbor_opp.Value = current_step == CurrentStep.White ? 2 : -2;//типа дамка сюда встала
-                                    }
-                                }
-                            }
-                            //если выше условие не работает, то если мы дамка, просто идем дальше в разрешённые стороны
-                            //если соседняя клетка пустая+соседняя клетка не посещалась одна диагональ соседа с хз с кем
-                            else if (neighbor.Value == 0 && !visited.Contains(neighbor) && Node.IsSameDiagonal(neighbor, parentDiag))
-                            {
-                                if (parents.ContainsKey(neighbor))
-                                {
-                                    parents[neighbor].Add(node);  //в соседа из текущего node главного цикла
-                                }
-                                else
-                                {
-                                    parents[neighbor] = new List<Node> { node };
-                                }
-                                queue.Enqueue(neighbor);//встаем в пустую клетку
-                            }
-                        }
-
-                    }
-                    //надо что-то придумать чтобы не удалить другие дамки
-                    for (int i = 0; i < game_place.GetLength(0); i++)
+                        return false;
+                    };
+                    //имеет ли узел ребенка противника
+                    Predicate<Node> IsHasNodeChildOpp = delegate (Node node)
                     {
-                        for (int j = 0; j < game_place.GetLength(1); j++)
+                        while (true)
                         {
-                            //если обнаружили дамку не исходную
-                            if (game_place[i, j] != checker && game_place[i, j].IsKing && !Kings.Contains(game_place[i, j]))
+                            KeyValuePair<Node, Node> pair = parents.FirstOrDefault(kv => kv.Value == node, new KeyValuePair<Node, Node>(null, null));
+                            if (pair.Key is null)//если значение по умолчанию - дошли до конца
                             {
-                                bool flag = true;
-                                foreach (var pair in parents)
+                                break;
+                            }
+                            else if ((currentStep_copy == CurrentStep.White && (pair.Key.Value == -1 || pair.Key.Value == -2))
+                         || (currentStep_copy == CurrentStep.Black && (pair.Key.Value == 1 || pair.Key.Value == 2)))
+                            {
+                                return true;
+                            }
+                            node = pair.Key;
+                        }
+                        return false;
+                    };
+
+                    {
+                        visited.Clear();
+                        Stack<Node> stack = new Stack<Node>();
+                        stack.Push(checker);
+                        while (stack.Count > 0)
+                        {
+                            Node node = stack.Peek();
+                            if (!visited.Contains(node))
+                                visited.Add(node);
+
+                            bool flag = true;
+                            foreach (var neighbor in node.neighbors)
+                            {
+                                if (!visited.Contains(neighbor) && Node.IsSameDiagonal(checker, neighbor)&&parents.ContainsKey(neighbor))
                                 {
-                                    if (pair.Value is null)
-                                        continue;
-                                    foreach (var node in pair.Value)
-                                    {
-                                        if (game_place[i, j] == node)//если является предком-> неконечный ход
-                                        {
-                                            flag = false;
-                                            goto metka;
-                                        }
-                                    }
+                                    stack.Push(neighbor);
+                                    flag = false;
+                                    break;
+                                }
+                            }
+                            if (flag)
+                            {
+                                //исходная шашка и соперник вне очереди
+                                if (node == checker || (currentStep_copy == CurrentStep.White && (node.Value == -1 || node.Value == -2))
+                         || (currentStep_copy == CurrentStep.Black && (node.Value == 1 || node.Value == 2)))
+                                {
+                                    goto metka;
+                                }
+                                if (IsHasNodeChildOpp(node))
+                                {
+                                    node.Value = -100;//чтобы сюда не пытались сходить, это временный костыль
+                                }
+                                else if (!IsHasNodeParentOpp(node))
+                                {
+                                    node.Value = 0;
+                                    //удаляем узел из словаря
+                                    parents.Remove(node);
                                 }
                             metka:
-                                if (flag)//если является предком-> неконечный ход
-                                    game_place[i, j].Value = 100;
-                                else
-                                    game_place[i, j].Value = 0;//возвращаем на пустую клетку
-
+                                stack.Pop();
                             }
                         }
                     }
-                    return list_step;
-
-                }
-                else
-                {
-                    List<List<Node>> list_step = new List<List<Node>>();
-                    //словарь предков
-                    Dictionary<Node, Node> parents = new Dictionary<Node, Node>();
-                    //key-потомок
-                    //value-список предков, к узлу может везти не один предок, т.е. запоминаем через кого мы пришли в этот узел
-                    parents[checker] = null;
-                    while (queue.Count > 0)
+                    // 2. проверка наличия киллов из текущих ходов
+                    // будем анализировать прям все 4 направления от checker
+                    foreach (var neighbor_checker in checker.neighbors)
                     {
-                        Node node = queue.Dequeue();
-                        if (!visited.Contains(node))
-                            visited.Add(node);
-
-                        //перебор соседей
-                        foreach (var neighbor in node.neighbors)
+                        if (!parents.ContainsKey(neighbor_checker))//если этого узла нет в словаре, даже не рассматриваем
+                            continue;
+                        //для каждого направления делаем обход в глубину - проверяем есть ли Kill
+                        visited.Clear();
+                        Stack<Node> stack = new Stack<Node>();
+                        stack.Push(neighbor_checker);
+                        bool IsHaveKill = false;
+                        while (stack.Count > 0)
                         {
-                            //ищем соседа на одной диагонали + другого цвета(соперника) + ту строну не ходили(т.е. сосед не в списке посещенных)- пробуем срубить
-                            if (Node.IsSameDiagonal(node, neighbor) && !visited.Contains(neighbor) &&
-                                ((current_step == CurrentStep.White && (neighbor.Value == -1 || neighbor.Value == -2))
-                                || (current_step == CurrentStep.Black && (neighbor.Value == 1 || neighbor.Value == 2))))
+                            Node node = stack.Peek();
+                            if (!visited.Contains(node))
+                                visited.Add(node);
+
+                            bool flag = true;
+                            foreach (var neighbor in node.neighbors)
                             {
-                                //перебираем соседей соперника и хотим найти пустую клетку, чтобы туда встать 
-                                foreach (var neighbor_opp in neighbor.neighbors)
+                                if (!visited.Contains(neighbor) && Node.IsSameDiagonal(checker, neighbor) && parents.ContainsKey(neighbor)&&node!=checker)
                                 {
-                                    if (neighbor_opp == node)
-                                        continue;
-                                    //если клетка пустая+ одна диагональ с текущим node`м -> рубим соседа
-                                    if (neighbor_opp.Value == 0 && Node.IsSameDiagonal(node, neighbor_opp))
+                                    stack.Push(neighbor);
+                                    flag = false;
+                                    break;
+                                }
+                            }
+                            if (flag)
+                            {
+                                if (node.Value != 100||node==checker||node.Value==-100)
+                                    goto metka;
+                                node.Value=checker.Value;
+                                if (Check_Kill(node, current_step))//проверяем можно ли кого-то кильнуть из этого узла
+                                {
+                                    IsHaveKill = true;
+                                }
+                                node.Value = 100;
+                            metka:
+                                stack.Pop();
+                            }
+                        }
+                        if (IsHaveKill)
+                        {
+                            visited.Clear();
+                            stack = new Stack<Node>();
+                            stack.Push(neighbor_checker);
+                            while (stack.Count > 0)
+                            {
+                                Node node = stack.Peek();
+                                if (!visited.Contains(node))
+                                    visited.Add(node);
+
+                                bool flag = true;
+                                foreach (var neighbor in node.neighbors)
+                                {
+                                    if (!visited.Contains(neighbor) && Node.IsSameDiagonal(checker, neighbor) && parents.ContainsKey(neighbor) && node != checker)
                                     {
-                                        //добавляем соседа в список, чтобы случайно не пойти в то направление 
-                                        visited.Add(neighbor);
-                                        //запоминаем предков откуда пришли
-                                        parents[neighbor] = node;  //в соседа из текущего node главного цикла
-                                        parents[neighbor_opp] = neighbor;  //в пустую из соперника
-                                        queue.Enqueue(neighbor_opp);//встаем в пустую клетку
+                                        stack.Push(neighbor);
+                                        flag = false;
+                                        break;
                                     }
+                                }
+                                if (flag)
+                                {
+                                    if (node.Value != 100 || node == checker || node.Value == -100)
+                                        goto metka;
+                                    node.Value = checker.Value;
+                                    if (!Check_Kill(node, current_step))//проверяем можно ли кого-то кильнуть из этого узла
+                                    {
+                                        node.Value = 0;
+                                    }
+                                    else
+                                    {
+                                        node.Value = 100;
+                                    }
+                                metka:
+                                    stack.Pop();
                                 }
                             }
                         }
-
                     }
-                    //на этом шаге знаем все возможные пути
-                    //нужно пометить ту клетку как ход, которая является ничейным предком
-                    foreach (var pair1 in parents)
-                    {
-                        if (!parents.ContainsValue(pair1.Key))//если потомок не является ничейным предком
-                        {
-                            pair1.Key.Value = 100;//конечный возможный ход
-                        }
-                    }
-                    //нужно восстановить список возможных ходов от начала и до конца
-                    foreach (var pair1 in parents)
-                    {
-                        if (pair1.Key.Value == 100)
-                        {
-                            //восстанавливаем путь с конца
-                            list_step.Add(new List<Node> { pair1.Key });
-                            var parent = pair1.Key;
-                            while (true)
-                            {
-                                parent = parents[parent];
-                                if (parent == checker)
-                                    break;
-                                list_step[list_step.Count - 1].Insert(0, parent);
-                            }
-                        }
-                    }
-                    for (int i = 0; i < list_step.Count; i++)
-                    {
-                        list_step[i].Insert(0, checker);
-                    }
-                    return list_step;
                 }
-
+                foreach (var pair in parents)
+                {
+                    if (pair.Key.Value == -100)
+                        pair.Key.Value = 0;
+                }
+                //теперь находим все пути до узлов, в значениях которых стоят 100
+                Func<Node, List<Node>> getPath = delegate (Node node)
+                {
+                    List<Node> path = new List<Node>() { node };
+                    var parent = parents[node];
+                    while (parent is not null)
+                    {
+                        path.Insert(0, parent);
+                        parent = parents[parent];
+                    }
+                    return path;
+                };
+                List<List<Node>> list_step = new List<List<Node>>();
+                //обходим словарь
+                foreach (var pair in parents)
+                {
+                    if (pair.Key.Value == 100)
+                    {
+                        list_step.Add(getPath(pair.Key));
+                    }
+                }
+                return list_step;
             }
             // 2. рубить нечего, устанавливаем значения для тихого хода - ход по прямой - с помощью обхода в ширину
             // для обычной шашки, это ход на следующую клетку
             // для дамки пока не упрется куда-нибудь
             else
             {
-                List<List<Node>>list_step = new List<List<Node>>();
+                List<List<Node>> list_step = new List<List<Node>>();
                 Queue<Node> queue = new Queue<Node>();
                 HashSet<Node> visited = new HashSet<Node>();
                 queue.Enqueue(checker);
@@ -398,7 +456,7 @@ namespace Checkers
                         if (neighbor.Value == 0 && checker.IsKing && Node.IsSameDiagonal(checker, neighbor))
                         {
                             neighbor.Value = 100;
-                            list_step.Add(new List<Node> {checker, neighbor });
+                            list_step.Add(new List<Node> { checker, neighbor });
                             queue.Enqueue(neighbor);
                         }
                         //если соседняя клетка для выбранной ШАШКИ пустая, то проверяем можно ли туда ходить, т.к. ходить нельзя
@@ -412,7 +470,7 @@ namespace Checkers
                                 || current_step == CurrentStep.Black && neighbor.Number > checker.Number)
                             {
                                 neighbor.Value = 100;
-                                list_step.Add(new List<Node> {checker, neighbor });
+                                list_step.Add(new List<Node> { checker, neighbor });
                             }
                         }
                     }
@@ -421,8 +479,5 @@ namespace Checkers
                 return list_step;
             }
         }
-
-
-
     }
 }

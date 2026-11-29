@@ -27,12 +27,13 @@ namespace Checkers.GA
             //идем по поколениям
             for (int generation = 0; generation <= countGeneration; generation++)
             {
+                Console.WriteLine($"Поколение: {generation + 1}");
                 // каждое поколение к популяции добавляются 15 новых сетей
                 for (int _ = 0; _ < 15; _++)
                 {
                     Population.Add(new KeyValuePair<Network, int>(new Network(scelet), 0));
                 }
-
+                Console.WriteLine("Начало турнирного отбора");
                 //турнирный отбор - селекция
                 for(int i=0;i<Population.Count;i++)
                 {
@@ -65,12 +66,15 @@ namespace Checkers.GA
                         opponents.Add(opponent);
                     }
                 }
-
+                Console.WriteLine("Конец турнирного отбора");
                 //применение элитизма
+                Console.WriteLine("Начало элитизма");
                 //  сортируем популяцию по рейтингу и 15 особей с наибольшим рейтингом добавляем в контейнер
                 elites = Population.OrderByDescending(x => x.Value).Take(15).ToList();
                 if (generation == countGeneration)
                     break;
+                Console.WriteLine("Конец элитизма");
+                Console.WriteLine("Начало скрещивания");
                 //скрещивание
                 // создаем особей после мутации - сейчас сохраняем их в виде набора хромосом
                 List<List<double>> newPopulation = new List<List<double>>();
@@ -110,8 +114,8 @@ namespace Checkers.GA
                     newPopulation.Add(newColl1);
                     newPopulation.Add(newColl2);
                 }
-
-
+                Console.WriteLine("Конец скрещивания");
+                Console.WriteLine("Начало мутации");
                 //мутации
                 double persectageMutations = 0.30;//30% особей мутируют
                 chance = 0.1;//10% генов мутируют
@@ -135,14 +139,14 @@ namespace Checkers.GA
                         }
                     }
                 }
-
+                Console.WriteLine("Конец мутации");
                 //сохранение новой популяции
                 Population.Clear();//очищаем текущую популяцию
                 //Замена популяции на countIndivid - 15 потомков и 15 элитных
                 HashSet<int>indexInPopulation= new HashSet<int>();  
                 for (int _ = 0; _ < countIndivid - elites.Count(); _++)
                 {
-                    int index = random.Next(0, Population.Count);
+                    int index = random.Next(0, newPopulation.Count);
                     if (indexInPopulation.Contains(index))
                     {
                         _--;
@@ -157,6 +161,8 @@ namespace Checkers.GA
                     int indexInsert = random.Next(0, Population.Count());
                     Population.Insert(indexInsert, new KeyValuePair<Network, int>(elites[i].Key, 0));
                 }
+                Console.WriteLine($"Рейтинг самой элитной: {elites.OrderByDescending(x => x.Value).Take(1).ToList()[0].Value}");
+                Console.WriteLine($"Конец поколения: {generation}");
             }
             //возвращаем самую элитную особь
             return Population.OrderByDescending(x => x.Value).Take(1).ToList()[0].Key;
