@@ -1,7 +1,9 @@
 using Checkers.GA;
 using System;
 using System.Reflection;
+using System.Text;
 using System.Windows.Forms;
+using static System.Net.Mime.MediaTypeNames;
 namespace Checkers
 {
     enum WhoseStep 
@@ -16,16 +18,18 @@ namespace Checkers
         bool IsBeginGame;
         WhoseStep step;
         Computer computer;
+        FileStream file;//запись истории ходов в файл
         public Form1()
         {
             InitializeComponent();
             service = new Service();
             computer = new Computer();
-            //computer.LearningNetwork();
+            computer.LearningNetwork();
             button_reset.Enabled = false;
             IsBeginGame = false;
             step = WhoseStep.None;
             buffer = null;
+            file = null;
         }
         
         private void pictureBox_place_Paint(object sender, PaintEventArgs e)
@@ -48,6 +52,8 @@ namespace Checkers
 
         private void button_game_start_Click(object sender, EventArgs e)
         {
+            file = new FileStream("D:\\programs on C#\\Neural_Network\\Checkers\\History_step.txt", FileMode.Create);//удаляем содержимое
+            file.Close();
             service.ResetGamePlace();
             textBox_countBlack.Text = service.CountBlack.ToString();
             textBox_countWhite.Text = service.CountWhite.ToString();
@@ -116,37 +122,23 @@ namespace Checkers
             }
             else
             {
+                file = new FileStream("D:\\programs on C#\\Neural_Network\\Checkers\\History_step.txt", FileMode.Append);
                 //делаем ход
-                bool IsWasKill=service.MakeMove(e.Location, pictureBox_place.Width);
+                bool IsWasKill=service.MakeMove(e.Location, pictureBox_place.Width, out string text_step);
+                //записываем ход
+                byte[]data= Encoding.Default.GetBytes(text_step+"\n");//преобразуем в массив байты
+                file.Write(data, 0, data.Length);//запись хода в файл
+                file.Close();
                 //сброс ходов
                 service.ResetPossibleStep();
-
-                //если был килл - надо проверить, вдруг еще можно срубить
-                if (IsWasKill)
-                {
-                    if (service.IsFinishStep(e.Location, pictureBox_place.Width))//если больше доступных киллов нет, то смена 
-                    {
-                        //смена хода
-                        service.ChangePace();
-                        if (checkBox_bot.Checked)
-                            step = WhoseStep.Bot;
-                    }
-                }
-                else//если килла не было, то сразу смена
-                {
-                    //смена хода
-                    service.ChangePace();
-                    if (checkBox_bot.Checked)
-                        step = WhoseStep.Bot;
-                }
-
+                
                 //проверяем не закончилась ли игра - нет ходов для текущего цвета - игра закончилась, чей сейчас был ход победил
                 if (!service.IsHasMovies())
                 {
                     string winner = "";
                     if (service.current_step == CurrentStep.White)
-                        winner = "ЧЁРНЫЕ";
-                    else winner = "БЕЛЫЕ";
+                        winner = "БЕЛЫЕ";
+                    else winner = "ЧЁРНЫЕ";
 
                     //отдаем на отрисовку сразу, чтобы сначала был сделан ход, а только потом сообщение вывелось
                     pictureBox_place.Invalidate();
@@ -173,28 +165,50 @@ namespace Checkers
                 pictureBox_current_step.Invalidate();
                 buffer = null;
 
+                //если был килл - надо проверить, вдруг еще можно срубить
                 if (IsWasKill)
                 {
                     if (service.IsFinishStep(e.Location, pictureBox_place.Width))//если больше доступных киллов нет, то смена 
                     {
+                        //смена хода
+                        service.ChangePace();
                         if (checkBox_bot.Checked)
+                        {
+                            step = WhoseStep.Bot;
                             StepComputer();
+                        }
                     }
                 }
                 else//если килла не было, то сразу смена
                 {
-                    if (checkBox_bot.Checked)
+                    //смена хода
+                    service.ChangePace();
+                    if(checkBox_bot.Checked)
+                        {
+                        step = WhoseStep.Bot;
                         StepComputer();
+                    }
                 }
             }
         }
         //Ход компьютера
         private void StepComputer()
         {
-            while (!computer.NextStepComputer(service))//если компьютер закончил ходить, то передача хода
+            string step_text;
+            while (!computer.NextStepComputer(service,out step_text))//если компьютер закончил ходить, то передача хода
             {
-            
+                file = new FileStream("D:\\programs on C#\\Neural_Network\\Checkers\\History_step.txt", FileMode.Append);
+                //записываем ход
+                byte[] dat = Encoding.Default.GetBytes(step_text + "\n");//преобразуем в массив байты
+                file.Write(dat, 0, dat.Length);//запись хода в файл
+                file.Close();
             }
+            file = new FileStream("D:\\programs on C#\\Neural_Network\\Checkers\\History_step.txt", FileMode.Append);
+            //записываем ход
+            byte[] data = Encoding.Default.GetBytes(step_text + "\n");//преобразуем в массив байты
+            file.Write(data, 0, data.Length);//запись хода в файл
+            file.Close();
+
             step = WhoseStep.Human;
             //проверяем не закончилась ли игра - нет ходов для текущего цвета - игра закончилась,  чей сейчас был ход победил
             if (!service.IsHasMovies())

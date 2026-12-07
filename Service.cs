@@ -317,7 +317,7 @@ namespace Checkers
         //для игроков
         public int movesWithoutCapture = 0;      // счётчик полуходов без рубки
         //возвращает true - если был килл
-        public bool MakeMove(Point cursor, int sizePlace)
+        public bool MakeMove(Point cursor, int sizePlace, out string step)
         {
             // определяем индексы клетки в матрице игры
             CoordCursorInNumberCell(cursor, sizePlace, out int ii, out int jj);
@@ -332,6 +332,8 @@ namespace Checkers
                 }  
             }
             var val=buffer[indexPath][0].Value;
+            string current_step_text= current_step == CurrentStep.White ? "Белые" : "Чёрные";
+            step = $"Текущий ход:{current_step_text}; Ход: {buffer[indexPath][0].Number.ToString()} -> {buffer[indexPath][buffer[indexPath].Count-1].Number.ToString()}";
             bool IsKill = false;
             //идем по пути
             for (int i = 1; i < buffer[indexPath].Count-1; i++)
@@ -366,16 +368,19 @@ namespace Checkers
             return IsKill;
         }
         //для инс
-        public bool MakeMove(List<Node> steps)
+        public bool MakeMove(List<Node> steps, out string step_text)
         {
             int index_i, index_j;
             var val = steps[0].Value;
+            string current_step_text = current_step == CurrentStep.White ? "Белые" : "Чёрные";
+            step_text = $"Текущий ход:{current_step_text}; Ход: {steps[0].Number.ToString()} -> {steps[steps.Count-1].Number.ToString()}";
             //идем по пути
             bool IsKill = false;
             for (int i = 1; i < steps.Count - 1; i++)
             {
                 if ((steps[i].Value == -1 || steps[i].Value == -2)&&current_step==CurrentStep.White)
                 {
+                    countBlack--;
                     IsKill = true;
                 }
                 else if ((steps[i].Value == 1 || steps[i].Value == 2)&&current_step==CurrentStep.Black)
@@ -511,6 +516,8 @@ namespace Checkers
 
         public bool IsHasMovies()
         {
+            if(countBlack==0||countWhite==0)
+                return false;
             for (int i = 0; i < game_place.GetLength(0); i++)
             {
                 for (int j = 0; j < game_place.GetLength(1); j++)
@@ -596,6 +603,19 @@ namespace Checkers
         {
             //принимаем список путей из текущей клетки
             buffer2 = Checker.SetPossibleStep(checker, game_place, in current_step);
+        }
+        public void BackLastCondition(int[,] last_board, int countWhite, int countBlack, CurrentStep step)
+        {
+            for (int i = 0; i < game_place.GetLength(0); i++)
+            {
+                for (int j = 0; j < game_place.GetLength(1); j++)
+                {
+                    game_place[i, j].Value = last_board[i, j];
+                }
+            }
+            this.countBlack = countBlack;
+            this.countWhite= countWhite;
+            this.current_step = step;
         }
     }
 }
